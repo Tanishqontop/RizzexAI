@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/profile_service.dart';
 import 'final_onboarding_screen.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 class PickMediaScreen extends StatefulWidget {
   const PickMediaScreen({super.key});
@@ -18,7 +19,7 @@ class _PickMediaScreenState extends State<PickMediaScreen> {
   final _currentUser = Supabase.instance.client.auth.currentUser;
   bool _loading = false;
 
-  final List<File?> _media = List<File?>.filled(6, null);
+  final List<XFile?> _media = List<XFile?>.filled(6, null);
   bool _showTips = false;
   bool _pressed = false;
 
@@ -27,7 +28,7 @@ class _PickMediaScreenState extends State<PickMediaScreen> {
     final picker = ImagePicker();
     final result = await picker.pickImage(source: ImageSource.gallery);
     if (result != null) {
-      setState(() => _media[index] = File(result.path));
+      setState(() => _media[index] = result);
     }
   }
 
@@ -153,7 +154,9 @@ class _PickMediaScreenState extends State<PickMediaScreen> {
                               )
                             : ClipRRect(
                                 borderRadius: BorderRadius.circular(10),
-                                child: Image.file(file, fit: BoxFit.cover),
+                                child: kIsWeb
+                                    ? Image.network(file.path, fit: BoxFit.cover)
+                                    : Image.file(File(file.path), fit: BoxFit.cover),
                               ),
                       ),
                     );

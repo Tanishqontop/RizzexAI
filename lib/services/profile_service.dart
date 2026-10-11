@@ -3,6 +3,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../utils/age_validator.dart';
 import '../utils/image_url_utils.dart';
 import 'dart:developer' as developer;
+import 'package:image_picker/image_picker.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 class ProfileService {
   final _supabase = Supabase.instance.client;
@@ -16,7 +18,13 @@ class ProfileService {
     return _videoExtensions.contains(ext);
   }
 
-  static bool isProfileImageFile(File file) {
+  static bool isProfileImageFile(XFile file) {
+    if (kIsWeb) {
+      if (file.mimeType != null) {
+        return file.mimeType!.startsWith('image/');
+      }
+      return true;
+    }
     final ext = file.path.split('.').last.toLowerCase();
     return _imageExtensions.contains(ext);
   }
@@ -57,30 +65,73 @@ class ProfileService {
   /// A dedicated method for uploading media files to Supabase Storage.
   Future<String> uploadProfileMedia({
     required String userId,
-    required File file,
+    required XFile file,
   }) async {
     return _guardedCall(() async {
       if (!isProfileImageFile(file)) {
         throw Exception('Only photos are allowed on your profile.');
       }
 
-      final fileExtension = file.path.split('.').last.toLowerCase();
+      final String fileExtension;
+      if (kIsWeb) {
+        final mime = file.mimeType;
+        if (mime != null && mime.contains('/')) {
+          fileExtension = mime.split('/').last.toLowerCase();
+        } else {
+          fileExtension = 'jpg';
+        }
+      } else {
+        fileExtension = file.path.split('.').last.toLowerCase();
+      }
       final fileName =
           '${DateTime.now().millisecondsSinceEpoch}.$fileExtension';
       final filePath = '$userId/$fileName';
 
       developer.log('Uploading media to: $filePath');
-      await _supabase.storage.from('profile_media').upload(
-            filePath,
-            file,
-            fileOptions: const FileOptions(cacheControl: '3600', upsert: false),
-          );
+      if (kIsWeb) {
+        final bytes = await file.readAsBytes();
+        await _supabase.storage.from('profile_media').uploadBinary(
+              filePath,
+              bytes,
+              fileOptions: FileOptions(
+                cacheControl: '3600',
+                upsert: false,
+                contentType: file.mimeType ?? 'image/$fileExtension',
+              ),
+            );
+      } else {
+        await _supabase.storage.from('profile_media').upload(
+              filePath,
+              File(file.path),
+              fileOptions: const FileOptions(cacheControl: '3600', upsert: false),
+            );
+      }
 
       developer.log('Media uploaded successfully. Getting public URL...');
       final publicUrl =
           _supabase.storage.from('profile_media').getPublicUrl(filePath);
       developer.log('Public URL: $publicUrl');
       return publicUrl;
+    });
+  }
+
+  /// Deletes one of the current user's uploaded profile photos from storage.
+  Future<void> deleteProfileMedia({
+    required String userId,
+    required String publicUrl,
+  }) async {
+    await _guardedCall(() async {
+      final segments = Uri.parse(publicUrl).pathSegments;
+      final bucketIndex = segments.indexOf('profile_media');
+      if (bucketIndex < 0 || segments.length <= bucketIndex + 2) {
+        throw Exception('This photo cannot be deleted.');
+      }
+      final ownerId = segments[bucketIndex + 1];
+      if (ownerId != userId) {
+        throw Exception('You can only delete your own photos.');
+      }
+      final storagePath = segments.skip(bucketIndex + 1).join('/');
+      await _supabase.storage.from('profile_media').remove([storagePath]);
     });
   }
 
@@ -136,6 +187,7 @@ class ProfileService {
     String? drugStatus,
     bool? drugStatusVisible,
     List<String>? mediaUrls,
+    List<String>? profilePhotos,
     bool? onboardingCompleted,
   }) async {
     return _guardedCall(() async {
@@ -225,6 +277,7 @@ class ProfileService {
       if (drugStatusVisible != null)
         updateData['drug_status_visible'] = drugStatusVisible;
       if (mediaUrls != null) updateData['media_urls'] = mediaUrls;
+      if (profilePhotos != null) updateData['profile_photos'] = profilePhotos;
       if (onboardingCompleted != null) {
         updateData['onboarding_completed'] = onboardingCompleted;
       }

@@ -213,10 +213,8 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     if (result != null) {
       setState(() => _saving = true);
       try {
-        final file = File(result.path);
-        
         // Validate file size (max 5MB)
-        final fileSize = await file.length();
+        final fileSize = await result.length();
         if (fileSize > 5 * 1024 * 1024) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -228,7 +226,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         
         final url = await _profileService.uploadProfileMedia(
           userId: _currentUser!.id,
-          file: file,
+          file: result,
         );
         
         
@@ -1228,6 +1226,23 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                               ),
                             ),
                     ),
+                    Positioned(
+                      top: 4,
+                      right: 4,
+                      child: Material(
+                        color: Colors.black54,
+                        shape: const CircleBorder(),
+                        child: InkWell(
+                          customBorder: const CircleBorder(),
+                          onTap: _saving ? null : () => _removeMedia(u),
+                          child: const Padding(
+                            padding: EdgeInsets.all(6),
+                            child: Icon(Icons.delete_outline,
+                                size: 18, color: Colors.white),
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               );
@@ -1269,7 +1284,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
       for (final x in images) {
         final url = await _profileService.uploadProfileMedia(
           userId: _currentUser!.id,
-          file: File(x.path),
+          file: x,
         );
         newUrls.add(url);
       }
@@ -1287,6 +1302,66 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Failed to add photos: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _removeMedia(String url) async {
+    if (_currentUser == null) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete photo?'),
+        content: const Text('This photo will be removed from your profile.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _saving = true);
+    try {
+      final profile = _profileData ?? {};
+      final mediaUrls = (profile['media_urls'] as List<dynamic>? ?? [])
+          .map((value) => value.toString())
+          .where((value) => value != url)
+          .toList();
+      final profilePhotos = (profile['profile_photos'] as List<dynamic>? ?? [])
+          .map((value) => value.toString())
+          .where((value) => value != url)
+          .toList();
+
+      await _profileService.deleteProfileMedia(
+        userId: _currentUser!.id,
+        publicUrl: url,
+      );
+      await _profileService.upsertProfile(
+        userId: _currentUser!.id,
+        mediaUrls: mediaUrls,
+        profilePhotos: profilePhotos,
+      );
+      await _loadProfileData();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Photo deleted')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to delete photo: $e')),
         );
       }
     } finally {
