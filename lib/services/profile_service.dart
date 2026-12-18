@@ -10,7 +10,15 @@ class ProfileService {
   final _supabase = Supabase.instance.client;
 
   static const _videoExtensions = {'mp4', 'mov', 'webm', 'avi', 'mkv', 'm4v'};
-  static const _imageExtensions = {'jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'heif'};
+  static const _imageExtensions = {
+    'jpg',
+    'jpeg',
+    'png',
+    'gif',
+    'webp',
+    'heic',
+    'heif'
+  };
 
   static bool isProfileVideoUrl(String url) {
     final path = Uri.tryParse(url)?.path ?? url;
@@ -103,7 +111,8 @@ class ProfileService {
         await _supabase.storage.from('profile_media').upload(
               filePath,
               File(file.path),
-              fileOptions: const FileOptions(cacheControl: '3600', upsert: false),
+              fileOptions:
+                  const FileOptions(cacheControl: '3600', upsert: false),
             );
       }
 
@@ -208,74 +217,100 @@ class ProfileService {
             '${dob.year}-${dob.month.toString().padLeft(2, '0')}-${dob.day.toString().padLeft(2, '0')}';
         updateData['age'] = AgeValidator.calculateAge(dob);
       }
-      if (notificationsEnabled != null)
+      if (notificationsEnabled != null) {
         updateData['notifications_enabled'] = notificationsEnabled;
+      }
       if (location != null) updateData['location'] = location;
       if (pronouns != null) updateData['pronouns'] = pronouns;
-      if (pronounsVisible != null)
+      if (pronounsVisible != null) {
         updateData['pronouns_visible'] = pronounsVisible;
+      }
       if (gender != null) updateData['gender'] = gender;
       if (genderVisible != null) updateData['gender_visible'] = genderVisible;
       if (sexuality != null) updateData['sexuality'] = sexuality;
-      if (sexualityVisible != null)
+      if (sexualityVisible != null) {
         updateData['sexuality_visible'] = sexualityVisible;
-      if (datingPreference != null)
+      }
+      if (datingPreference != null) {
         updateData['dating_preference'] = datingPreference;
-      if (datingIntention != null)
+      }
+      if (datingIntention != null) {
         updateData['dating_intention'] = datingIntention;
-      if (datingIntentionVisible != null)
+      }
+      if (datingIntentionVisible != null) {
         updateData['dating_intention_visible'] = datingIntentionVisible;
-      if (relationshipType != null)
+      }
+      if (relationshipType != null) {
         updateData['relationship_type'] = relationshipType;
-      if (relationshipTypeVisible != null)
+      }
+      if (relationshipTypeVisible != null) {
         updateData['relationship_type_visible'] = relationshipTypeVisible;
+      }
       if (heightCm != null) updateData['height_cm'] = heightCm;
       if (ethnicity != null) updateData['ethnicity'] = ethnicity;
-      if (ethnicityVisible != null)
+      if (ethnicityVisible != null) {
         updateData['ethnicity_visible'] = ethnicityVisible;
-      if (childrenStatus != null)
+      }
+      if (childrenStatus != null) {
         updateData['children_status'] = childrenStatus;
-      if (childrenStatusVisible != null)
+      }
+      if (childrenStatusVisible != null) {
         updateData['children_status_visible'] = childrenStatusVisible;
+      }
       if (familyPlans != null) updateData['family_plans'] = familyPlans;
-      if (familyPlansVisible != null)
+      if (familyPlansVisible != null) {
         updateData['family_plans_visible'] = familyPlansVisible;
+      }
       if (hometown != null) updateData['hometown'] = hometown;
-      if (hometownVisible != null)
+      if (hometownVisible != null) {
         updateData['hometown_visible'] = hometownVisible;
+      }
       if (work != null) updateData['work'] = work;
       if (workVisible != null) updateData['work_visible'] = workVisible;
       if (jobTitle != null) updateData['job_title'] = jobTitle;
-      if (jobTitleVisible != null)
+      if (jobTitleVisible != null) {
         updateData['job_title_visible'] = jobTitleVisible;
+      }
       if (education != null) updateData['education'] = education;
-      if (educationVisible != null)
+      if (educationVisible != null) {
         updateData['education_visible'] = educationVisible;
-      if (educationLevel != null)
+      }
+      if (educationLevel != null) {
         updateData['education_level'] = educationLevel;
-      if (educationLevelVisible != null)
+      }
+      if (educationLevelVisible != null) {
         updateData['education_level_visible'] = educationLevelVisible;
-      if (religiousBeliefs != null)
+      }
+      if (religiousBeliefs != null) {
         updateData['religious_beliefs'] = religiousBeliefs;
-      if (religiousBeliefsVisible != null)
+      }
+      if (religiousBeliefsVisible != null) {
         updateData['religious_beliefs_visible'] = religiousBeliefsVisible;
-      if (politicalBeliefs != null)
+      }
+      if (politicalBeliefs != null) {
         updateData['political_beliefs'] = politicalBeliefs;
-      if (politicalBeliefsVisible != null)
+      }
+      if (politicalBeliefsVisible != null) {
         updateData['political_beliefs_visible'] = politicalBeliefsVisible;
-      if (drinkingStatus != null)
+      }
+      if (drinkingStatus != null) {
         updateData['drinking_status'] = drinkingStatus;
-      if (drinkingStatusVisible != null)
+      }
+      if (drinkingStatusVisible != null) {
         updateData['drinking_status_visible'] = drinkingStatusVisible;
+      }
       if (smokingStatus != null) updateData['smoking_status'] = smokingStatus;
-      if (smokingStatusVisible != null)
+      if (smokingStatusVisible != null) {
         updateData['smoking_status_visible'] = smokingStatusVisible;
+      }
       if (weedStatus != null) updateData['weed_status'] = weedStatus;
-      if (weedStatusVisible != null)
+      if (weedStatusVisible != null) {
         updateData['weed_status_visible'] = weedStatusVisible;
+      }
       if (drugStatus != null) updateData['drug_status'] = drugStatus;
-      if (drugStatusVisible != null)
+      if (drugStatusVisible != null) {
         updateData['drug_status_visible'] = drugStatusVisible;
+      }
       if (mediaUrls != null) updateData['media_urls'] = mediaUrls;
       if (profilePhotos != null) updateData['profile_photos'] = profilePhotos;
       if (onboardingCompleted != null) {
@@ -333,7 +368,9 @@ class ProfileService {
   bool _isLegacyProfileComplete(Map<String, dynamic> profile) {
     final firstName = profile['first_name'] as String?;
     final hasName = firstName != null && firstName.trim().isNotEmpty;
-    if (!hasName || !_profileHasMedia(profile) || !_profileHasValidAge(profile)) {
+    if (!hasName ||
+        !_profileHasMedia(profile) ||
+        !_profileHasValidAge(profile)) {
       return false;
     }
     return true;

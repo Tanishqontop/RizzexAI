@@ -18,7 +18,7 @@ class MyProfileScreen extends StatefulWidget {
 class _MyProfileScreenState extends State<MyProfileScreen> {
   final _profileService = ProfileService();
   final _currentUser = Supabase.instance.client.auth.currentUser;
-
+  
   Map<String, dynamic>? _profileData;
   bool _loading = true;
   bool _profilePictureRemoved = false;
@@ -45,7 +45,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
       if (mounted) setState(() => _loading = false);
       return;
     }
-
+    
     setState(() => _loading = true);
     try {
       final profile = await _profileService.getProfile(_currentUser!.id);
@@ -116,9 +116,9 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
         if (!ProfileService.isProfileVideoUrl(url)) return url;
       }
     }
-    return '';
-  }
-
+      return '';
+    }
+    
   String _getDisplayName() {
     final firstName = _profileData?['first_name']?.toString().trim() ?? '';
     if (firstName.isEmpty) return 'Your Name';
@@ -168,13 +168,13 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                 color: Colors.black,
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                  children: [
+                children: [
                     _buildHeader(),
-                    const SizedBox(height: 24),
+                  const SizedBox(height: 24),
                     _buildProfileSummary(completion),
                     const SizedBox(height: 28),
                     _buildCategoryBar(),
-                    const SizedBox(height: 24),
+                        const SizedBox(height: 24),
                     _buildCategoryContent(),
                   ],
                 ),
@@ -197,9 +197,9 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
 
   Widget _buildSafetyContent() {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
           'Safety and well-being',
           style: AppFonts.geist(
             fontSize: 22,
@@ -208,10 +208,10 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        Text(
+                Text(
           'Tools and tips to help you date safely and feel your best.',
           style: AppFonts.geist(
-            fontSize: 15,
+                    fontSize: 15,
             color: const Color(0xFF6B6B6B),
             height: 1.35,
           ),
@@ -265,21 +265,21 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
         child: Container(
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
+      decoration: BoxDecoration(
             color: const Color(0xFFF8F8F8),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: const Color(0xFFECECEC)),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
               Icon(icon, size: 24, color: Colors.black),
               const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
                       title,
                       style: AppFonts.geist(
                         fontSize: 16,
@@ -288,17 +288,17 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                Text(
                       subtitle,
                       style: AppFonts.geist(
                         fontSize: 14,
                         color: const Color(0xFF6B6B6B),
                         height: 1.35,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+              ],
+            ),
+          ),
             ],
           ),
         ),
@@ -308,8 +308,8 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
 
   Widget _buildHeader() {
     return Row(
-      children: [
-        Text(
+              children: [
+                Text(
           'Profile',
           style: AppFonts.geist(
             fontSize: 32,
@@ -339,8 +339,8 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        SizedBox(
+                children: [
+                  SizedBox(
           width: 88,
           height: 88,
           child: Stack(
@@ -380,29 +380,29 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                 bottom: 0,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(
+      decoration: BoxDecoration(
                     color: const Color(0xFF2B2B2B),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
+        borderRadius: BorderRadius.circular(12),
+      ),
+            child: Text(
                     '$completion%',
                     style: AppFonts.geist(
-                      color: Colors.white,
+        color: Colors.white,
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
         const SizedBox(width: 16),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
                 _getDisplayName(),
                 style: AppFonts.geist(
                   fontSize: 26,
@@ -426,12 +426,12 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                   completion >= 100 ? 'Edit profile' : 'Complete profile',
                   style: AppFonts.geist(
                     fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
+            fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                    ),
+                  ],
                 ),
-              ),
-            ],
-          ),
         ),
       ],
     );

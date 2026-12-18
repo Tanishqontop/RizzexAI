@@ -16,7 +16,7 @@ class ProfileEditScreen extends StatefulWidget {
 class _ProfileEditScreenState extends State<ProfileEditScreen> {
   final _profileService = ProfileService();
   final _currentUser = Supabase.instance.client.auth.currentUser;
-  
+
   Map<String, dynamic>? _profileData;
   bool _loading = true;
   bool _saving = false;
@@ -45,7 +45,14 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
 
   // Onboarding option sets (reused here)
   static const List<String> _pronounOptions = [
-    'she', 'her', 'hers', 'he', 'him', 'his', 'they', 'them'
+    'she',
+    'her',
+    'hers',
+    'he',
+    'him',
+    'his',
+    'they',
+    'them'
   ];
   static const List<String> _genderOptions = ['Man', 'Woman', 'Non-binary'];
   static const List<String> _sexualityOptions = [
@@ -61,7 +68,10 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     'Bicurious',
   ];
   static const List<String> _likeToDateOptions = [
-    'Men', 'Women', 'Non-binary people', 'Everyone'
+    'Men',
+    'Women',
+    'Non-binary people',
+    'Everyone'
   ];
   static const List<String> _datingIntentionOptions = [
     'Life partner',
@@ -73,7 +83,9 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     'Prefer not to say',
   ];
   static const List<String> _relationshipTypeOptions = [
-    'Monogamy', 'Non-monogamy', 'Figuring out my relationship type'
+    'Monogamy',
+    'Non-monogamy',
+    'Figuring out my relationship type'
   ];
   static const List<String> _ethnicityOptions = [
     'Black/African Descent',
@@ -88,7 +100,9 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     'Other',
   ];
   static const List<String> _childrenOptions = [
-    "Don't have children", 'Have children', 'Prefer not to say'
+    "Don't have children",
+    'Have children',
+    'Prefer not to say'
   ];
   static const List<String> _familyPlanOptions = [
     "Don't want children",
@@ -98,7 +112,10 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     'Prefer not to say',
   ];
   static const List<String> _educationLevelOptions = [
-    'Secondary school', 'Undergrad', 'Postgrad', 'Prefer not to say'
+    'Secondary school',
+    'Undergrad',
+    'Postgrad',
+    'Prefer not to say'
   ];
   static const List<String> _religiousBeliefOptions = [
     'Agnostic',
@@ -114,10 +131,18 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     'Other',
   ];
   static const List<String> _politicalBeliefOptions = [
-    'Liberal', 'Moderate', 'Conservative', 'Not political', 'Other', 'Prefer not to say'
+    'Liberal',
+    'Moderate',
+    'Conservative',
+    'Not political',
+    'Other',
+    'Prefer not to say'
   ];
   static const List<String> _yesSometimesNoOptions = [
-    'Yes', 'Sometimes', 'No', 'Prefer not to say'
+    'Yes',
+    'Sometimes',
+    'No',
+    'Prefer not to say'
   ];
 
   @override
@@ -126,10 +151,9 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     _loadProfileData();
   }
 
-
   Future<void> _loadProfileData() async {
     if (_currentUser == null) return;
-    
+
     setState(() => _loading = true);
     try {
       final profile = await _profileService.getProfile(_currentUser!.id);
@@ -152,10 +176,9 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     }
   }
 
-
   Future<void> _updateProfilePicture() async {
     if (_currentUser == null) return;
-    
+
     // Show image source selection
     showModalBottomSheet(
       context: context,
@@ -168,7 +191,8 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
           child: Wrap(
             children: [
               ListTile(
-                leading: const Icon(Icons.photo_library, color: Color(0xFF6B46C1)),
+                leading:
+                    const Icon(Icons.photo_library, color: Color(0xFF6B46C1)),
                 title: const Text('Choose from Gallery'),
                 onTap: () async {
                   Navigator.pop(context);
@@ -201,7 +225,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
 
   Future<void> _pickAndUploadImage(ImageSource source) async {
     if (_currentUser == null) return;
-    
+
     final picker = ImagePicker();
     final result = await picker.pickImage(
       source: source,
@@ -209,7 +233,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
       maxWidth: 1024,
       maxHeight: 1024,
     );
-    
+
     if (result != null) {
       setState(() => _saving = true);
       try {
@@ -218,32 +242,33 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         if (fileSize > 5 * 1024 * 1024) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Image too large. Please choose an image smaller than 5MB.')),
+              const SnackBar(
+                  content: Text(
+                      'Image too large. Please choose an image smaller than 5MB.')),
             );
           }
           return;
         }
-        
+
         final url = await _profileService.uploadProfileMedia(
           userId: _currentUser!.id,
           file: result,
         );
-        
-        
+
         // Update the profile with new avatar URL
         await _profileService.upsertProfile(
           userId: _currentUser!.id,
           avatarUrl: url,
         );
-        
+
         // Reset the removed flag since user has set a new profile picture
         setState(() {
           _profilePictureRemoved = false;
         });
-        
+
         // Reload profile data
         await _loadProfileData();
-        
+
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -269,13 +294,14 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
 
   Future<void> _removeProfilePicture() async {
     if (_currentUser == null) return;
-    
+
     // Show confirmation dialog
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Remove Profile Picture'),
-        content: const Text('Are you sure you want to remove your profile picture?'),
+        content:
+            const Text('Are you sure you want to remove your profile picture?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -289,7 +315,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         ],
       ),
     );
-    
+
     if (confirmed == true) {
       setState(() => _saving = true);
       try {
@@ -298,15 +324,15 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
           userId: _currentUser!.id,
           avatarUrl: '',
         );
-        
+
         // Set flag to indicate profile picture was removed
         setState(() {
           _profilePictureRemoved = true;
         });
-        
+
         // Reload profile data
         await _loadProfileData();
-        
+
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -330,21 +356,20 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     }
   }
 
-
   String _getProfileImageUrl() {
     if (_profileData == null) return '';
-    
+
     // If user has explicitly removed their profile picture, don't show any image
     if (_profilePictureRemoved) {
       return '';
     }
-    
+
     // Check if user has set a profile picture
     final avatarUrl = _profileData!['avatar_url']?.toString();
     if (avatarUrl != null && avatarUrl.isNotEmpty) {
       return avatarUrl;
     }
-    
+
     // Fallback to first photo in media_urls (onboarding uploads) only if no profile picture removed
     final media = _profileData!['media_urls'] as List<dynamic>?;
     if (media != null && media.isNotEmpty) {
@@ -355,7 +380,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         }
       }
     }
-    
+
     return '';
   }
 
@@ -383,7 +408,8 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         ),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: Color(0xFF6B46C1)))
+          ? const Center(
+              child: CircularProgressIndicator(color: Color(0xFF6B46C1)))
           : SingleChildScrollView(
               padding: const EdgeInsets.all(24),
               child: Column(
@@ -391,27 +417,28 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                   // Profile Picture Section
                   Center(
                     child: Stack(
-                    children: [
-                      GestureDetector(
-                        onTap: _updateProfilePicture,
-                        child: Container(
+                      children: [
+                        GestureDetector(
+                          onTap: _updateProfilePicture,
+                          child: Container(
                             width: 140,
                             height: 140,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: const Color(0xFF6B46C1).withOpacity(0.1),
-                            border: Border.all(
-                              color: const Color(0xFF6B46C1),
-                              width: 3,
-                            ),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: const Color(0xFF6B46C1).withOpacity(0.1),
+                              border: Border.all(
+                                color: const Color(0xFF6B46C1),
+                                width: 3,
+                              ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0xFF6B46C1).withOpacity(0.2),
+                                  color:
+                                      const Color(0xFF6B46C1).withOpacity(0.2),
                                   blurRadius: 8,
                                   offset: const Offset(0, 4),
                                 ),
                               ],
-                          ),
+                            ),
                             child: _getProfileImageUrl().isNotEmpty
                                 ? ClipOval(
                                     child: Image.network(
@@ -419,8 +446,10 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                                       fit: BoxFit.cover,
                                       cacheWidth: 140,
                                       cacheHeight: 140,
-                                      loadingBuilder: (context, child, loadingProgress) {
-                                        if (loadingProgress == null) return child;
+                                      loadingBuilder:
+                                          (context, child, loadingProgress) {
+                                        if (loadingProgress == null)
+                                          return child;
                                         return const Center(
                                           child: CircularProgressIndicator(
                                             color: Color(0xFF6B46C1),
@@ -428,7 +457,8 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                                           ),
                                         );
                                       },
-                                      errorBuilder: (context, error, stackTrace) {
+                                      errorBuilder:
+                                          (context, error, stackTrace) {
                                         return const Icon(
                                           Icons.person,
                                           size: 70,
@@ -437,26 +467,26 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                                       },
                                     ),
                                   )
-                              : const Icon(
-                                  Icons.person,
+                                : const Icon(
+                                    Icons.person,
                                     size: 70,
-                                  color: Color(0xFF6B46C1),
-                                ),
+                                    color: Color(0xFF6B46C1),
+                                  ),
+                          ),
                         ),
-                      ),
-                      if (_saving)
-                        Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                              shape: BoxShape.circle,
+                        if (_saving)
+                          Positioned.fill(
+                            child: Container(
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
                                 color: Colors.black.withOpacity(0.6),
-                            ),
-                            child: const Center(
+                              ),
+                              child: const Center(
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     CircularProgressIndicator(
-                                color: Colors.white,
+                                      color: Colors.white,
                                       strokeWidth: 3,
                                     ),
                                     SizedBox(height: 8),
@@ -470,20 +500,20 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                                     ),
                                   ],
                                 ),
+                              ),
                             ),
                           ),
-                        ),
-                      Positioned(
+                        Positioned(
                           bottom: 8,
                           right: 8,
-                        child: GestureDetector(
-                          onTap: _updateProfilePicture,
-                          child: Container(
+                          child: GestureDetector(
+                            onTap: _updateProfilePicture,
+                            child: Container(
                               width: 36,
                               height: 36,
                               decoration: BoxDecoration(
                                 color: const Color(0xFF6B46C1),
-                              shape: BoxShape.circle,
+                                shape: BoxShape.circle,
                                 boxShadow: [
                                   BoxShadow(
                                     color: Colors.black.withOpacity(0.2),
@@ -491,21 +521,21 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                                     offset: const Offset(0, 2),
                                   ),
                                 ],
-                            ),
-                            child: const Icon(
-                              Icons.camera_alt,
-                color: Colors.white,
+                              ),
+                              child: const Icon(
+                                Icons.camera_alt,
+                                color: Colors.white,
                                 size: 18,
+                              ),
                             ),
-              ),
-            ),
-          ),
-        ],
+                          ),
+                        ),
+                      ],
                     ),
-      ),
-                  
+                  ),
+
                   const SizedBox(height: 16),
-                  
+
                   // Name
                   Text(
                     _getFullName().isNotEmpty ? _getFullName() : 'Your Name',
@@ -516,9 +546,9 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  
+
                   const SizedBox(height: 24),
-                  
+
                   // Onboarding Data Section
                   Container(
                     width: double.infinity,
@@ -528,9 +558,9 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: Colors.grey[200]!),
                     ),
-        child: Column(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+                      children: [
                         Text(
                           'Your Profile Information',
                           style: AppFonts.geist(
@@ -540,14 +570,20 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                           ),
                         ),
                         const SizedBox(height: 16),
-                        
+
                         // Basics Section
                         _buildSectionHeader('Basic Information'),
-                        _buildEditableRow('First Name', 'first_name', _profileData?['first_name']?.toString() ?? ''),
-                        _buildEditableRow('Last Name', 'last_name', _profileData?['last_name']?.toString() ?? ''),
+                        _buildEditableRow('First Name', 'first_name',
+                            _profileData?['first_name']?.toString() ?? ''),
+                        _buildEditableRow('Last Name', 'last_name',
+                            _profileData?['last_name']?.toString() ?? ''),
                         _buildDobRow(),
                         _buildComputedAgeRow(),
-                        _buildToggleRow('Notifications', 'notifications_enabled', (_profileData?['notifications_enabled'] as bool?) ?? false),
+                        _buildToggleRow(
+                            'Notifications',
+                            'notifications_enabled',
+                            (_profileData?['notifications_enabled'] as bool?) ??
+                                false),
 
                         const SizedBox(height: 24),
                         // Identity Section
@@ -555,7 +591,10 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                         _buildMultiSelectRow(
                           'Pronouns',
                           'pronouns',
-                          ((_profileData?['pronouns'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? const []),
+                          ((_profileData?['pronouns'] as List<dynamic>?)
+                                  ?.map((e) => e.toString())
+                                  .toList() ??
+                              const []),
                           _pronounOptions,
                           maxSelections: 4,
                         ),
@@ -578,7 +617,11 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                         _buildMultiSelectRow(
                           'Like to date',
                           'dating_preference',
-                          ((_profileData?['dating_preference'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? const []),
+                          ((_profileData?['dating_preference']
+                                      as List<dynamic>?)
+                                  ?.map((e) => e.toString())
+                                  .toList() ??
+                              const []),
                           _likeToDateOptions,
                         ),
                         _buildSingleSelectRow(
@@ -590,24 +633,35 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                         _buildMultiSelectRow(
                           'Type of relationship',
                           'relationship_type',
-                          ((_profileData?['relationship_type'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? const []),
+                          ((_profileData?['relationship_type']
+                                      as List<dynamic>?)
+                                  ?.map((e) => e.toString())
+                                  .toList() ??
+                              const []),
                           _relationshipTypeOptions,
                         ),
 
                         const SizedBox(height: 24),
                         // Location Section
                         _buildSectionHeader('Location'),
-                        _buildEditableRow('Place you live', 'location', _profileData?['location']?.toString() ?? ''),
-                        _buildEditableRow('Hometown', 'hometown', _profileData?['hometown']?.toString() ?? ''),
+                        _buildEditableRow('Place you live', 'location',
+                            _profileData?['location']?.toString() ?? ''),
+                        _buildEditableRow('Hometown', 'hometown',
+                            _profileData?['hometown']?.toString() ?? ''),
 
                         const SizedBox(height: 24),
                         // Physical Section
                         _buildSectionHeader('Physical'),
-                        _buildEditableRow('Height (cm)', 'height_cm', (_profileData?['height_cm']?.toString() ?? ''), isNumber: true),
+                        _buildEditableRow('Height (cm)', 'height_cm',
+                            (_profileData?['height_cm']?.toString() ?? ''),
+                            isNumber: true),
                         _buildMultiSelectRow(
                           'Ethnicity',
                           'ethnicity',
-                          ((_profileData?['ethnicity'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? const []),
+                          ((_profileData?['ethnicity'] as List<dynamic>?)
+                                  ?.map((e) => e.toString())
+                                  .toList() ??
+                              const []),
                           _ethnicityOptions,
                         ),
 
@@ -626,9 +680,12 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                         ),
 
                         // Work & Education
-                        _buildEditableRow('Where do you work', 'work', _profileData?['work']?.toString() ?? ''),
-                        _buildEditableRow('Job title', 'job_title', _profileData?['job_title']?.toString() ?? ''),
-                        _buildEditableRow('College', 'education', _profileData?['education']?.toString() ?? ''),
+                        _buildEditableRow('Where do you work', 'work',
+                            _profileData?['work']?.toString() ?? ''),
+                        _buildEditableRow('Job title', 'job_title',
+                            _profileData?['job_title']?.toString() ?? ''),
+                        _buildEditableRow('College', 'education',
+                            _profileData?['education']?.toString() ?? ''),
                         _buildSingleSelectRow(
                           'Highest education level',
                           'education_level',
@@ -640,7 +697,11 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                         _buildMultiSelectRow(
                           'Religious beliefs',
                           'religious_beliefs',
-                          ((_profileData?['religious_beliefs'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? const []),
+                          ((_profileData?['religious_beliefs']
+                                      as List<dynamic>?)
+                                  ?.map((e) => e.toString())
+                                  .toList() ??
+                              const []),
                           _religiousBeliefOptions,
                         ),
                         _buildSingleSelectRow(
@@ -675,7 +736,8 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                           _profileData?['drug_status']?.toString() ?? '',
                           _yesSometimesNoOptions,
                         ),
-                        _buildEditableRow('Bio', 'bio', _profileData?['bio']?.toString() ?? ''),
+                        _buildEditableRow('Bio', 'bio',
+                            _profileData?['bio']?.toString() ?? ''),
 
                         const SizedBox(height: 16),
                         _buildMediaSection(),
@@ -759,8 +821,8 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     );
   }
 
-  Widget _buildSingleSelectRow(
-      String label, String fieldKey, String currentValue, List<String> options) {
+  Widget _buildSingleSelectRow(String label, String fieldKey,
+      String currentValue, List<String> options) {
     final display = currentValue.isEmpty ? 'Not set' : currentValue;
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -801,7 +863,8 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
           TextButton.icon(
             onPressed: _saving
                 ? null
-                : () => _showSingleSelectSheet(label, fieldKey, currentValue, options),
+                : () => _showSingleSelectSheet(
+                    label, fieldKey, currentValue, options),
             icon: const Icon(Icons.edit, size: 16),
             label: const Text('Edit'),
             style: TextButton.styleFrom(
@@ -814,8 +877,8 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     );
   }
 
-  void _showSingleSelectSheet(
-      String label, String fieldKey, String currentValue, List<String> options) {
+  void _showSingleSelectSheet(String label, String fieldKey,
+      String currentValue, List<String> options) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -826,7 +889,8 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
       builder: (context) {
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.only(left: 8, right: 8, bottom: 8, top: 12),
+            padding:
+                const EdgeInsets.only(left: 8, right: 8, bottom: 8, top: 12),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -845,8 +909,9 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                 const SizedBox(height: 8),
                 ...options.map((o) => ListTile(
                       title: Text(o),
-                      trailing:
-                          currentValue == o ? const Icon(Icons.check, color: Color(0xFF6B46C1)) : null,
+                      trailing: currentValue == o
+                          ? const Icon(Icons.check, color: Color(0xFF6B46C1))
+                          : null,
                       onTap: () async {
                         Navigator.of(context).pop();
                         await _saveField(fieldKey, o);
@@ -861,8 +926,9 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     );
   }
 
-  Widget _buildMultiSelectRow(String label, String fieldKey, List<String> values,
-      List<String> options, {int? maxSelections}) {
+  Widget _buildMultiSelectRow(
+      String label, String fieldKey, List<String> values, List<String> options,
+      {int? maxSelections}) {
     final display = values.isEmpty ? 'Not set' : values.join(', ');
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -922,8 +988,9 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     );
   }
 
-  void _showMultiSelectSheet(String label, String fieldKey, List<String> values,
-      List<String> options, {int? maxSelections}) {
+  void _showMultiSelectSheet(
+      String label, String fieldKey, List<String> values, List<String> options,
+      {int? maxSelections}) {
     final Set<String> selected = values.toSet();
     showModalBottomSheet(
       context: context,
@@ -936,8 +1003,11 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         return StatefulBuilder(builder: (context, setModalState) {
           return SafeArea(
             child: Padding(
-              padding:
-                  EdgeInsets.only(left: 8, right: 8, bottom: MediaQuery.of(context).viewInsets.bottom + 8, top: 12),
+              padding: EdgeInsets.only(
+                  left: 8,
+                  right: 8,
+                  bottom: MediaQuery.of(context).viewInsets.bottom + 8,
+                  top: 12),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -966,21 +1036,23 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                           if (isSelected) {
                             selected.remove(o);
                           } else {
-                            if (maxSelections == null || selected.length < maxSelections) {
+                            if (maxSelections == null ||
+                                selected.length < maxSelections) {
                               selected.add(o);
                             }
                           }
                         });
                       },
                     );
-                  }).toList(),
+                  }),
                   const SizedBox(height: 8),
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
                       onPressed: () async {
                         Navigator.of(context).pop();
-                        await _saveField(fieldKey, selected.join(','), isList: true);
+                        await _saveField(fieldKey, selected.join(','),
+                            isList: true);
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF6B46C1),
@@ -988,7 +1060,8 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text('Save', style: TextStyle(color: Colors.white)),
+                      child: const Text('Save',
+                          style: TextStyle(color: Colors.white)),
                     ),
                   ),
                 ],
@@ -999,6 +1072,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
       },
     );
   }
+
   Widget _buildToggleRow(String label, String boolKey, bool current) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -1167,7 +1241,8 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
 
       setState(() => _saving = true);
       try {
-        await _profileService.upsertProfile(userId: _currentUser!.id, dob: picked);
+        await _profileService.upsertProfile(
+            userId: _currentUser!.id, dob: picked);
         await _loadProfileData();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -1187,10 +1262,11 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
   }
 
   Widget _buildMediaSection() {
-    final List<String> media = ((_profileData?['media_urls'] as List<dynamic>?) ?? [])
-        .map((url) => url.toString())
-        .where((url) => !ProfileService.isProfileVideoUrl(url))
-        .toList();
+    final List<String> media =
+        ((_profileData?['media_urls'] as List<dynamic>?) ?? [])
+            .map((url) => url.toString())
+            .where((url) => !ProfileService.isProfileVideoUrl(url))
+            .toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1217,14 +1293,15 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                       height: 100,
                       color: Colors.grey[200],
                       child: Image.network(
-                              u,
-                              width: 100,
-                              height: 100,
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) => Center(
-                                child: Icon(Icons.broken_image, color: Colors.grey[600]),
-                              ),
-                            ),
+                        u,
+                        width: 100,
+                        height: 100,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) => Center(
+                          child:
+                              Icon(Icons.broken_image, color: Colors.grey[600]),
+                        ),
+                      ),
                     ),
                     Positioned(
                       top: 4,
@@ -1471,7 +1548,8 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
           break;
         case 'pronouns':
           await _profileService.upsertProfile(
-              userId: _currentUser!.id, pronouns: (valueToSave as List).cast<String>());
+              userId: _currentUser!.id,
+              pronouns: (valueToSave as List).cast<String>());
           break;
         case 'gender':
           await _profileService.upsertProfile(
@@ -1483,15 +1561,18 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
           break;
         case 'dating_preference':
           await _profileService.upsertProfile(
-              userId: _currentUser!.id, datingPreference: (valueToSave as List).cast<String>());
+              userId: _currentUser!.id,
+              datingPreference: (valueToSave as List).cast<String>());
           break;
         case 'dating_intention':
           await _profileService.upsertProfile(
-              userId: _currentUser!.id, datingIntention: valueToSave as String?);
+              userId: _currentUser!.id,
+              datingIntention: valueToSave as String?);
           break;
         case 'relationship_type':
           await _profileService.upsertProfile(
-              userId: _currentUser!.id, relationshipType: (valueToSave as List).cast<String>());
+              userId: _currentUser!.id,
+              relationshipType: (valueToSave as List).cast<String>());
           break;
         case 'location':
           await _profileService.upsertProfile(
@@ -1507,7 +1588,8 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
           break;
         case 'ethnicity':
           await _profileService.upsertProfile(
-              userId: _currentUser!.id, ethnicity: (valueToSave as List).cast<String>());
+              userId: _currentUser!.id,
+              ethnicity: (valueToSave as List).cast<String>());
           break;
         case 'education':
           await _profileService.upsertProfile(
@@ -1527,11 +1609,13 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
           break;
         case 'religious_beliefs':
           await _profileService.upsertProfile(
-              userId: _currentUser!.id, religiousBeliefs: (valueToSave as List).cast<String>());
+              userId: _currentUser!.id,
+              religiousBeliefs: (valueToSave as List).cast<String>());
           break;
         case 'political_beliefs':
           await _profileService.upsertProfile(
-              userId: _currentUser!.id, politicalBeliefs: valueToSave as String?);
+              userId: _currentUser!.id,
+              politicalBeliefs: valueToSave as String?);
           break;
         case 'drinking_status':
           await _profileService.upsertProfile(
@@ -1583,7 +1667,8 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     try {
       switch (boolKey) {
         case 'notifications_enabled':
-          await _profileService.upsertProfile(userId: _currentUser!.id, notificationsEnabled: newValue);
+          await _profileService.upsertProfile(
+              userId: _currentUser!.id, notificationsEnabled: newValue);
           break;
         default:
           break;
@@ -1591,7 +1676,8 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
       await _loadProfileData();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed to update setting: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Failed to update setting: $e')));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
